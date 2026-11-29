@@ -135,7 +135,15 @@ struct BoardView: View {
                 if !title.isEmpty { store.updateBoard(boardID) { $0.title = title } }
             }
         }
-        .onAppear { store.refreshMetadataIfNeeded(boardID) }
+        .onAppear {
+            store.refreshMetadataIfNeeded(boardID)
+            #if DEBUG
+            // Used by the simulator screenshot workflow only.
+            if ProcessInfo.processInfo.arguments.contains("-demoEditNote"), let first = board.notes.first {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { beginEditing(first.id) }
+            }
+            #endif
+        }
         .onDisappear { finishEditing(restoreViewer: false) }
     }
 
@@ -164,7 +172,10 @@ struct BoardView: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .frame(width: 280)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .frame(maxWidth: 280)
                     .position(x: center.x, y: center.y - coreSize.height / 2 - 30)
                     .allowsHitTesting(false)
             }

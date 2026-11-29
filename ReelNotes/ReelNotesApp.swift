@@ -68,6 +68,12 @@ struct RootView: View {
                 .environment(router)
                 .tint(.notesAccent)
         }
+        .onAppear {
+            #if DEBUG
+            // Used by the simulator screenshot workflow only.
+            if ProcessInfo.processInfo.arguments.contains("-demoFolders") { router.path = [] }
+            #endif
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:

@@ -58,7 +58,7 @@ struct PencilLine: View {
                 .stroke(Color.pencil.opacity(0.10), style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
             PencilStroke(from: from, to: to, seed: seed, wobble: 1)
                 .stroke(Color.pencil.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-            PencilStroke(from: from, to: to, seed: seed &+ 0x51ED, wobble: 1.2)
+            PencilStroke(from: from, to: to, seed: seed, wobble: 1.1)
                 .stroke(Color.pencil.opacity(0.35), style: StrokeStyle(lineWidth: 0.8, lineCap: .round, dash: [9, 3, 2, 4]))
         }
     }

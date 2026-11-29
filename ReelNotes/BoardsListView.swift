@@ -64,11 +64,13 @@ struct BoardsListView: View {
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .bottomBar) {
-                Spacer()
+            ToolbarItem(placement: .status) {
                 Text(countLabel(boards.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+            ToolbarItemGroup(placement: .bottomBar) {
                 Spacer()
                 if isTrash {
                     Button("Delete All") { confirmDeleteAll = true }
