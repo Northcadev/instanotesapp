@@ -2,6 +2,14 @@
 
 Save Instagram reels and posts, then brainstorm off them. Each one gets its own dotted moodboard. The reel sits in the middle and your sticky notes connect to it with pencil lines.
 
+<p>
+  <img src="docs/folders.jpg" width="19%">
+  <img src="docs/list.jpg" width="19%">
+  <img src="docs/board.jpg" width="19%">
+  <img src="docs/editor.jpg" width="19%">
+  <img src="docs/board-dark.jpg" width="19%">
+</p>
+
 Built in SwiftUI using Apple's standard components (lists, toolbars, sheets, swipe actions, search), so it looks and behaves like Apple Notes. It picks up the iOS 26 glass look automatically.
 
 ---
@@ -14,7 +22,7 @@ You need your Mac, a cable, and a free Apple ID. You don't need the $99 develope
 
 1. **Install Xcode** from the Mac App Store. It's free and large. Open it once and let it install the iOS components when it asks.
 2. **Sign in.** In Xcode, go to **Settings → Accounts**, click **+**, choose **Apple ID**, and sign in with your normal Apple ID.
-3. **Open the project.** Unzip the download and double-click `ReelNotes.xcodeproj`.
+3. **Open the project.** Download it (on GitHub: **Code → Download ZIP**), unzip it, and double-click `ReelNotes.xcodeproj`.
 4. **Pick your team (do this for both targets).**
    - Click the blue **ReelNotes** icon at the top of the left sidebar.
    - Under **Targets**, select **ReelNotes** and open the **Signing & Capabilities** tab. Set **Team** to *Your Name (Personal Team)*.
