@@ -1,0 +1,7 @@
+// Reel Notes shared settings.
+//
+// If Xcode says this bundle identifier "is not available", change it to something
+// unique to you (for example com.yourname.reelnotes). The share extension picks up
+// the new value automatically. The App Group (group.com.rorylennon.reelnotes) doesn't
+// need to match and can stay as it is.
+BASE_BUNDLE_ID = com.rorylennon.reelnotes
