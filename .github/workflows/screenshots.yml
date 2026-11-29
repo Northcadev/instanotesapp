@@ -1,0 +1,76 @@
+name: Simulator screenshots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ReelNotes.xcodeproj -scheme ReelNotes -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -5
+
+      - name: Boot an iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          runtimes = sorted((r for r in data if "iOS" in r), reverse=True)
+          for r in runtimes:
+              phones = [d for d in data[r] if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
+              if phones:
+                  print(phones[0]["udid"]); break
+          ')
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/ReelNotes.app
+
+      - name: Take screenshots
+        run: |
+          set -x
+          mkdir -p shots
+          BUNDLE=com.rorylennon.reelnotes
+          xcrun simctl launch "$UDID" $BUNDLE; sleep 3; xcrun simctl terminate "$UDID" $BUNDLE
+          DATA=$(xcrun simctl get_app_container "$UDID" $BUNDLE data)
+          GROUP=$(xcrun simctl get_app_container "$UDID" $BUNDLE group.com.rorylennon.reelnotes 2>/dev/null || true)
+          echo "data=$DATA group=$GROUP"
+          for DIR in "$DATA/Documents" $GROUP; do mkdir -p "$DIR"; python3 .github/demo/seed.py "$DIR" store; done
+
+          xcrun simctl launch "$UDID" $BUNDLE; sleep 6
+          xcrun simctl io "$UDID" screenshot shots/1-list-light.png
+          xcrun simctl terminate "$UDID" $BUNDLE
+
+          for DIR in "$DATA/Documents" $GROUP; do python3 .github/demo/seed.py "$DIR" inbox; done
+          xcrun simctl launch "$UDID" $BUNDLE; sleep 7
+          xcrun simctl io "$UDID" screenshot shots/2-board-light.png
+
+          xcrun simctl ui "$UDID" appearance dark; sleep 3
+          xcrun simctl io "$UDID" screenshot shots/3-board-dark.png
+          xcrun simctl terminate "$UDID" $BUNDLE
+          xcrun simctl launch "$UDID" $BUNDLE; sleep 5
+          xcrun simctl io "$UDID" screenshot shots/4-dark-relaunch.png
+          ls -la shots
+          ls -la "$DATA/Documents" $GROUP || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
