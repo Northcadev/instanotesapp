@@ -68,6 +68,16 @@ jobs:
           xcrun simctl terminate "$UDID" $BUNDLE
           xcrun simctl launch "$UDID" $BUNDLE; sleep 5
           xcrun simctl io "$UDID" screenshot shots/4-dark-relaunch.png
+          xcrun simctl terminate "$UDID" $BUNDLE
+
+          xcrun simctl ui "$UDID" appearance light; sleep 2
+          xcrun simctl launch "$UDID" $BUNDLE -demoFolders; sleep 5
+          xcrun simctl io "$UDID" screenshot shots/5-folders.png
+          xcrun simctl terminate "$UDID" $BUNDLE
+
+          for DIR in "$DATA/Documents" $GROUP; do python3 .github/demo/seed.py "$DIR" inbox; done
+          xcrun simctl launch "$UDID" $BUNDLE -demoEditNote; sleep 7
+          xcrun simctl io "$UDID" screenshot shots/6-editor.png
           ls -la shots
           ls -la "$DATA/Documents" $GROUP || true
 
